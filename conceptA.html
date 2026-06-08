@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Concept A – Guided Hotspot Tour</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0B1929;
+    --navy: #0E1E35;
+    --card: #0F2236;
+    --sidebar: #0B1929;
+    --border: rgba(255,255,255,0.07);
+    --text: #fff;
+    --muted: rgba(255,255,255,0.5);
+    --purple: #7C5CF6;
+    --green: #4ADE80;
+    --blue: #3B82F6;
+    --yellow: #F5A623;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #060D1A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    color: var(--text);
+  }
+
+  /* ══════════════════════════════
+     AVAST ONE APP SHELL
+  ══════════════════════════════ */
+  .app-shell {
+    width: 900px;
+    height: 560px;
+    background: var(--navy);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.06);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* Title bar */
+  .titlebar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .tb-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .tb-logo-circle { width: 26px; height: 26px; border-radius: 50%; background: #FF6B35; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .tb-right { display: flex; align-items: center; gap: 10px; }
+  .gp-pill { background: var(--yellow); color: #000; font-weight: 700; font-size: 11px; padding: 5px 14px; border-radius: 20px; border: none; cursor: pointer; }
+  .tb-icon { font-size: 12px; color: var(--muted); cursor: pointer; }
+  .win-btn { width: 14px; height: 14px; border-radius: 3px; background: rgba(255,255,255,0.1); display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: rgba(255,255,255,0.4); cursor: pointer; }
+
+  /* Body */
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 195px; flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 8px 0;
+    position: relative;
+    z-index: 1;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px; font-size: 13px; color: rgba(255,255,255,0.62);
+    cursor: pointer; transition: background 0.15s;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); }
+  .nav-item.active { background: #1B3A5C; color: #fff; font-weight: 600; }
+  .nav-ico { font-size: 15px; width: 20px; text-align: center; }
+  .nav-section { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.25); letter-spacing: 1.5px; padding: 12px 16px 4px; text-transform: uppercase; }
+  .nav-badge { background: var(--blue); color: #fff; font-size: 8px; font-weight: 700; padding: 2px 6px; border-radius: 8px; margin-left: auto; }
+  .assistant-block {
+    margin: auto 10px 10px;
+    background: rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 12px;
+  }
+  .asst-ico { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 5px; }
+  .asst-lbl { font-size: 9px; color: rgba(255,255,255,0.5); line-height: 1.4; margin-bottom: 6px; }
+  .asst-btn { background: #2D3A5C; color: #fff; font-size: 10px; font-weight: 600; border: none; border-radius: 8px; padding: 6px 10px; cursor: pointer; width: 100%; }
+
+  /* Main content */
+  .main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+
+  /* VPN banner */
+  .banner {
+    background: #142840; border-radius: 12px; padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .banner-txt { flex: 1; }
+  .banner-txt h3 { font-size: 15px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+  .banner-txt p { font-size: 11px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+  .banner-btn { background: var(--blue); color: #fff; font-size: 11px; font-weight: 600; padding: 7px 16px; border-radius: 20px; border: none; cursor: pointer; }
+  .banner-gift { font-size: 52px; flex-shrink: 0; }
+  .sp1 { position: absolute; color: var(--yellow); font-size: 18px; top: 12px; right: 82px; }
+  .sp2 { position: absolute; color: rgba(255,255,255,0.35); font-size: 11px; top: 22px; right: 110px; }
+  .sp3 { position: absolute; color: rgba(255,255,255,0.35); font-size: 8px; top: 30px; right: 130px; }
+
+  /* Smart scan panel */
+  .scan-panel-row { display: flex; gap: 12px; flex-shrink: 0; }
+  .banner-wrap { flex: 1; }
+  .scan-panel {
+    width: 190px; flex-shrink: 0;
+    background: var(--sidebar); border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .scan-panel h4 { font-size: 14px; font-weight: 700; }
+  .scan-panel p { font-size: 10px; color: var(--muted); line-height: 1.4; }
+  .last-scan { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .gdot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .scan-btn { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 11px; font-weight: 600; padding: 7px 10px; border-radius: 20px; cursor: pointer; text-align: center; margin-top: auto; }
+
+  /* Feature cards */
+  .cards-row { display: flex; gap: 12px; flex: 1; min-height: 0; }
+  .feat-card { flex: 1; background: var(--card); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+  .fc-label { font-size: 10px; color: var(--muted); margin-bottom: 12px; }
+  .fc-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+
+  /* Arc gauge */
+  .arc-w { position: relative; width: 70px; height: 48px; }
+  .arc-face { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; background: #1a2e44; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+  /* Bar chart */
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
+  .bar { width: 10px; border-radius: 3px 3px 0 0; }
+  .bar-r { height: 78%; background: #EF4444; }
+  .bar-y { height: 52%; background: #F59E0B; }
+
+  .fc-stat { font-size: 20px; font-weight: 800; }
+  .fc-desc { font-size: 10px; color: var(--muted); line-height: 1.4; }
+  .fc-bullets { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
+  .fc-bullet { display: flex; align-items: center; gap: 5px; font-size: 9px; color: rgba(255,255,255,0.45); }
+  .bd-r { width: 5px; height: 5px; border-radius: 50%; background: #EF4444; }
+  .bd-y { width: 5px; height: 5px; border-radius: 50%; background: #F59E0B; }
+  .bg-shield { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .fc-action { background: rgba(255,255,255,0.07); border: none; color: #fff; font-size: 10px; font-weight: 600; padding: 7px; border-radius: 20px; cursor: pointer; width: 100%; margin-top: 8px; }
+
+  /* ══════════════════════════════
+     TOUR OVERLAY SYSTEM
+  ══════════════════════════════ */
+
+  /* Dark overlay that covers everything */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  /* The spotlight: SVG with a cutout hole drawn per step */
+  #spotlight-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Tooltip bubble */
+  .tooltip {
+    position: absolute;
+    z-index: 60;
+    pointer-events: all;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .tooltip-bubble {
+    background: var(--bg, #0E1E35);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+    max-width: 220px;
+    min-width: 180px;
+    position: relative;
+  }
+  .tooltip-step {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--purple-light, #A78BFA);
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .tooltip-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 16px;
+  }
+  .tooltip-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .btn-next {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 22px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    flex: 1;
+  }
+  .btn-next:hover { opacity: 0.88; }
+  .btn-close-tour {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .btn-close-tour:hover { color: #fff; }
+
+  /* Curved arrow SVG */
+  .arrow-svg {
+    position: absolute;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* Step dots */
+  .step-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .step-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.2s;
+  }
+  .step-dot.active { background: var(--blue); width: 14px; border-radius: 3px; }
+
+  /* ══════════════════════════════
+     INTRO OVERLAY (step 0)
+  ══════════════════════════════ */
+  .intro-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    background: rgba(8, 14, 28, 0.88);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 14px;
+    transition: opacity 0.4s ease;
+  }
+  .intro-badge {
+    background: linear-gradient(135deg, #7C5CF6, #A78BFA);
+    color: #fff; font-size: 11px; font-weight: 600;
+    padding: 4px 14px; border-radius: 20px; margin-bottom: 20px;
+  }
+  .intro-overlay h2 {
+    font-size: 26px; font-weight: 800;
+    text-align: center; max-width: 420px;
+    line-height: 1.25; margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+  .intro-overlay p {
+    font-size: 14px; color: var(--muted);
+    text-align: center; max-width: 360px;
+    line-height: 1.6; margin-bottom: 28px;
+  }
+  .btn-start {
+    background: var(--green);
+    color: #000; font-weight: 700; font-size: 15px;
+    padding: 12px 36px; border: none; border-radius: 12px; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-start:hover { opacity: 0.88; transform: scale(1.02); }
+  .intro-close {
+    position: absolute; top: 18px; right: 18px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+    color: #fff; width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer;
+  }
+
+  /* ══════════════════════════════
+     FINAL CTA OVERLAY (step 6)
+  ══════════════════════════════ */
+  .cta-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    background: rgba(8, 14, 28, 0.78);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .cta-overlay.show { opacity: 1; pointer-events: all; }
+  .cta-checkmark {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(74,222,128,0.15); border: 2px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 20px;
+    animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes pop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .cta-overlay h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+  .cta-overlay p { font-size: 13px; color: var(--muted); text-align: center; max-width: 320px; line-height: 1.55; margin-bottom: 24px; }
+  .btn-update-now {
+    background: var(--green); color: #000; font-weight: 700; font-size: 15px;
+    padding: 12px 36px; border: none; border-radius: 12px; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-update-now:hover { opacity: 0.88; transform: scale(1.02); }
+  .btn-skip-cta {
+    background: none; border: none; color: var(--muted); font-size: 13px;
+    cursor: pointer; margin-top: 10px; padding: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- ── Title bar ── -->
+  <div class="titlebar">
+    <div class="tb-logo">
+      <div class="tb-logo-circle">🔸</div>
+      Avast
+    </div>
+    <div class="tb-right">
+      <button class="gp-pill">Go Premium</button>
+      <span class="tb-icon">🔔 Notifications</span>
+      <span class="tb-icon">···</span>
+      <span class="win-btn">—</span>
+      <span class="win-btn">✕</span>
+    </div>
+  </div>
+
+  <!-- ── App body ── -->
+  <div class="app-body">
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="nav-item active" id="nav-home"><span class="nav-ico">🏠</span>Home</div>
+      <div class="nav-item" id="nav-antivirus"><span class="nav-ico">🛡</span>Free Antivirus</div>
+      <div class="nav-item" id="nav-cleanup"><span class="nav-ico">🧹</span>Free Cleanup</div>
+      <div class="nav-item" id="nav-breach"><span class="nav-ico">🔍</span>Free BreachGuard</div>
+      <div class="nav-section">More from Avast</div>
+      <div class="nav-item"><span class="nav-ico">🔒</span>SecureLine VPN</div>
+      <div class="nav-item"><span class="nav-ico">⚙️</span>Driver Updater</div>
+      <div class="nav-item"><span class="nav-ico">👤</span>Secure Identity</div>
+      <div class="nav-item"><span class="nav-ico">🌐</span>Secure Browser</div>
+      <div class="nav-item"><span class="nav-ico">🛒</span>Store <span class="nav-badge">New</span></div>
+      <div class="assistant-block">
+        <div class="asst-ico">🤖</div>
+        <div class="asst-lbl">AI help for any question or threat</div>
+        <button class="asst-btn">Avast Assistant</button>
+      </div>
+    </div>
+
+    <!-- Main area -->
+    <div class="main">
+      <div class="scan-panel-row">
+        <div class="banner-wrap">
+          <div class="banner" id="banner-vpn">
+            <div class="sp1">✦</div><div class="sp2">+</div><div class="sp3">·</div>
+            <div class="banner-txt">
+              <h3>Hide your location and browse privately with VPN</h3>
+              <p>Try VPN free for 60 days and protect your connection wherever you go.</p>
+              <button class="banner-btn">Start free trial</button>
+            </div>
+            <div class="banner-gift">🎁</div>
+          </div>
+        </div>
+        <div class="scan-panel" id="panel-smartscan">
+          <h4>Smart Scan</h4>
+          <p>Resolve security, privacy, and performance issues.</p>
+          <div class="last-scan"><div class="gdot"></div>Last scan: 1 minute ago</div>
+          <button class="scan-btn">Run Smart Scan</button>
+        </div>
+      </div>
+
+      <div class="cards-row">
+        <div class="feat-card" id="card-antivirus">
+          <div class="fc-label">Free Antivirus</div>
+          <div class="fc-body">
+            <div class="arc-w">
+              <svg viewBox="0 0 70 48" width="70" height="48">
+                <path d="M 8 46 A 30 30 0 0 1 62 46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 8 46 A 30 30 0 0 1 62 46" fill="none" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" stroke-dasharray="95" stroke-dashoffset="8"/>
+                <circle cx="58" cy="37" r="7" fill="#1a2e44" stroke="#4ADE80" stroke-width="1.5"/>
+                <text x="58" y="41" text-anchor="middle" fill="#4ADE80" font-size="8">✓</text>
+              </svg>
+              <div class="arc-face">🙂</div>
+            </div>
+            <div class="fc-stat" style="font-size:14px;color:#4ADE80;">You're protected</div>
+            <div class="fc-desc">Real-time virus and scam<br>protection is active</div>
+          </div>
+          <button class="fc-action">Open Antivirus</button>
+        </div>
+
+        <div class="feat-card" id="card-cleanup">
+          <div class="fc-label">Free Cleanup</div>
+          <div class="fc-body">
+            <div class="bars">
+              <div class="bar bar-r"></div>
+              <div class="bar bar-y"></div>
+            </div>
+            <div class="fc-stat">894 items</div>
+            <div class="fc-desc">can be cleaned</div>
+            <div class="fc-bullets">
+              <div class="fc-bullet"><div class="bd-r"></div>Browsing data</div>
+              <div class="fc-bullet"><div class="bd-y"></div>Broken shortcuts</div>
+            </div>
+          </div>
+          <button class="fc-action">Review</button>
+        </div>
+
+        <div class="feat-card" id="card-breach">
+          <div class="fc-label">Free BreachGuard</div>
+          <div class="fc-body">
+            <div class="bg-shield">🔐</div>
+            <div class="fc-stat" style="font-size:15px;">Check for leaks</div>
+            <div class="fc-desc">Scan for exposed logins and<br>secure your passwords</div>
+          </div>
+          <button class="fc-action">Run breach scan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Spotlight SVG overlay ── -->
+  <div class="overlay" id="overlay">
+    <svg id="spotlight-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <mask id="spotlight-mask">
+          <rect width="100%" height="100%" fill="white"/>
+          <rect id="hole" x="0" y="0" width="0" height="0" rx="10" fill="black"/>
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" fill="rgba(7,13,28,0.82)" mask="url(#spotlight-mask)"/>
+    </svg>
+  </div>
+
+  <!-- ── Tooltip ── -->
+  <div class="tooltip" id="tooltip" style="opacity:0;pointer-events:none;">
+    <div class="tooltip-bubble">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px;">
+        <div class="tooltip-step" id="tt-step">Step 1 of 5</div>
+        <button class="btn-close-tour" id="btn-close">✕</button>
+      </div>
+      <div class="tooltip-title" id="tt-title">Your antivirus is here and already running</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div class="step-dots" id="step-dots"></div>
+        <button class="btn-next" id="btn-next">Next</button>
+      </div>
+    </div>
+    <!-- Curved arrow rendered by JS -->
+    <svg class="arrow-svg" id="arrow-svg" width="80" height="60" style="position:absolute;"></svg>
+  </div>
+
+  <!-- ── Intro overlay ── -->
+  <div class="intro-overlay" id="introOverlay">
+    <button class="intro-close" id="introClose">✕</button>
+    <div class="intro-badge">New version</div>
+    <h2>Your antivirus is evolving into Avast One</h2>
+    <p>Avast One is your all-in-one digital guardian. Let us show you what's new — it'll take 30 seconds.</p>
+    <button class="btn-start" id="btnStart">Show me what's new</button>
+  </div>
+
+  <!-- ── Final CTA overlay ── -->
+  <div class="cta-overlay" id="ctaOverlay">
+    <div class="cta-checkmark">✓</div>
+    <h2>That's everything that's new.</h2>
+    <p>Your subscription stays exactly the same. Update now to get the new Avast One experience.</p>
+    <button class="btn-update-now">Update now</button>
+    <button class="btn-skip-cta" id="btnSkipCta">Maybe later</button>
+  </div>
+
+</div><!-- /app-shell -->
+
+<script>
+  const shell = document.getElementById('appShell');
+
+  // ── Tour steps ──
+  // Each step: targetId, title, tooltip position, arrow direction
+  const steps = [
+    {
+      target: 'nav-antivirus',
+      title: 'Your antivirus is here and already running',
+      pos: 'right',
+      pad: 8,
+    },
+    {
+      target: 'banner-vpn',
+      title: 'Free VPN is now included — browse privately at no extra cost',
+      pos: 'bottom',
+      pad: 8,
+    },
+    {
+      target: 'card-antivirus',
+      title: 'See your protection status at a glance, right from home',
+      pos: 'top',
+      pad: 8,
+    },
+    {
+      target: 'card-cleanup',
+      title: 'Free Cleanup keeps your PC fast by removing junk files',
+      pos: 'top',
+      pad: 8,
+    },
+    {
+      target: 'card-breach',
+      title: 'BreachGuard watches over your logins and alerts you to leaks',
+      pos: 'top',
+      pad: 8,
+    },
+  ];
+
+  let currentStep = -1; // -1 = intro
+  const overlay  = document.getElementById('overlay');
+  const tooltip  = document.getElementById('tooltip');
+  const hole     = document.getElementById('hole');
+  const ttStep   = document.getElementById('tt-step');
+  const ttTitle  = document.getElementById('tt-title');
+  const dotsEl   = document.getElementById('step-dots');
+  const arrowSvg = document.getElementById('arrow-svg');
+
+  // Build step dots
+  function buildDots() {
+    dotsEl.innerHTML = '';
+    steps.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'step-dot' + (i === currentStep ? ' active' : '');
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function getRect(id) {
+    const el = document.getElementById(id);
+    const shellRect = shell.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    return {
+      x: elRect.left - shellRect.left,
+      y: elRect.top - shellRect.top,
+      w: elRect.width,
+      h: elRect.height,
+    };
+  }
+
+  function positionTooltip(step) {
+    const { target, pos, pad } = step;
+    const r = getRect(target);
+    const TOOLTIP_W = 230;
+    const TOOLTIP_H = 130;
+    const p = pad + 12;
+
+    let left, top;
+    let arrowX1, arrowY1, arrowX2, arrowY2, arrowCx, arrowCy;
+
+    if (pos === 'right') {
+      left = r.x + r.w + p;
+      top  = r.y + r.h / 2 - TOOLTIP_H / 2;
+      // Arrow: from left edge of tooltip, curving to right edge of target
+      arrowX1 = -10; arrowY1 = TOOLTIP_H / 2;
+      arrowX2 = -(p + 6); arrowY2 = TOOLTIP_H / 2;
+      arrowCx = -p / 2; arrowCy = TOOLTIP_H / 2 - 20;
+    } else if (pos === 'bottom') {
+      left = r.x + r.w / 2 - TOOLTIP_W / 2;
+      top  = r.y + r.h + p;
+      arrowX1 = TOOLTIP_W / 2; arrowY1 = -10;
+      arrowX2 = TOOLTIP_W / 2; arrowY2 = -(p + 6);
+      arrowCx = TOOLTIP_W / 2 + 20; arrowCy = -p / 2;
+    } else { // top
+      left = r.x + r.w / 2 - TOOLTIP_W / 2;
+      top  = r.y - TOOLTIP_H - p;
+      arrowX1 = TOOLTIP_W / 2; arrowY1 = TOOLTIP_H + 10;
+      arrowX2 = TOOLTIP_W / 2; arrowY2 = TOOLTIP_H + p + 6;
+      arrowCx = TOOLTIP_W / 2 - 20; arrowCy = TOOLTIP_H + p / 2;
+    }
+
+    // Clamp within shell
+    const shellW = shell.offsetWidth;
+    const shellH = shell.offsetHeight;
+    left = Math.max(10, Math.min(shellW - TOOLTIP_W - 10, left));
+    top  = Math.max(10, Math.min(shellH - TOOLTIP_H - 10, top));
+
+    tooltip.style.left = left + 'px';
+    tooltip.style.top  = top + 'px';
+    tooltip.style.width = TOOLTIP_W + 'px';
+
+    // Draw arrow
+    arrowSvg.innerHTML = `
+      <path d="M ${arrowX1} ${arrowY1} Q ${arrowCx} ${arrowCy} ${arrowX2} ${arrowY2}"
+        fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="4 3"
+        marker-end="url(#arr)"/>
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+        </marker>
+      </defs>`;
+  }
+
+  function showStep(index) {
+    currentStep = index;
+    const step = steps[index];
+    const r = getRect(step.target);
+    const PAD = step.pad;
+
+    // Update hole
+    hole.setAttribute('x',  r.x - PAD);
+    hole.setAttribute('y',  r.y - PAD);
+    hole.setAttribute('width',  r.w + PAD * 2);
+    hole.setAttribute('height', r.h + PAD * 2);
+
+    // Update tooltip text
+    ttStep.textContent  = `${index + 1} of ${steps.length}`;
+    ttTitle.textContent = step.title;
+
+    // Show/hide overlay
+    overlay.style.pointerEvents = 'all';
+    tooltip.style.opacity = '1';
+    tooltip.style.pointerEvents = 'all';
+
+    // Update next button label
+    const isLast = index === steps.length - 1;
+    document.getElementById('btn-next').textContent = isLast ? 'Done' : 'Next';
+
+    buildDots();
+    positionTooltip(step);
+
+    // Highlight the nav item if needed
+    document.querySelectorAll('.nav-item').forEach(el => {
+      if (el.id === step.target) el.style.background = '#1B3A5C';
+    });
+  }
+
+  function endTour() {
+    overlay.style.pointerEvents = 'none';
+    hole.setAttribute('width', 0);
+    hole.setAttribute('height', 0);
+    tooltip.style.opacity = '0';
+    tooltip.style.pointerEvents = 'none';
+    document.getElementById('ctaOverlay').classList.add('show');
+  }
+
+  function dismissTour() {
+    overlay.style.pointerEvents = 'none';
+    hole.setAttribute('width', 0);
+    hole.setAttribute('height', 0);
+    tooltip.style.opacity = '0';
+    tooltip.style.pointerEvents = 'none';
+  }
+
+  // ── Event handlers ──
+  document.getElementById('btnStart').addEventListener('click', () => {
+    const intro = document.getElementById('introOverlay');
+    intro.style.opacity = '0';
+    intro.style.pointerEvents = 'none';
+    setTimeout(() => { intro.style.display = 'none'; showStep(0); }, 400);
+  });
+
+  document.getElementById('introClose').addEventListener('click', () => {
+    document.getElementById('introOverlay').style.display = 'none';
+  });
+
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (currentStep < steps.length - 1) {
+      showStep(currentStep + 1);
+    } else {
+      endTour();
+    }
+  });
+
+  document.getElementById('btn-close').addEventListener('click', dismissTour);
+
+  document.getElementById('btnSkipCta').addEventListener('click', () => {
+    document.getElementById('ctaOverlay').classList.remove('show');
+  });
+
+  // Init overlay hidden
+  overlay.style.pointerEvents = 'none';
+  hole.setAttribute('width', 0);
+  hole.setAttribute('height', 0);
+</script>
+</body>
+</html>
